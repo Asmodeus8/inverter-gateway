@@ -1,4 +1,4 @@
-# Felicity Gateway
+# Inverter Gateway
 
 An ESP32 edge gateway that reads a Felicity Solar inverter over RS-485 (Modbus RTU) and streams its live data to the 7th Breed backend, so customers can watch their solar system from the 7th Breed app.
 

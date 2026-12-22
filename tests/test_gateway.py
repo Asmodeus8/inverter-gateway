@@ -10,6 +10,7 @@ import buffer
 import config
 import forms
 import modbus
+import pins
 import registers
 import telemetry
 
@@ -218,6 +219,16 @@ class UplinkTest(unittest.TestCase):
         self.assertEqual(uplink.send("u", "t", {})[0], uplink.RETRY)
         fake_requests.next = OSError("no route")
         self.assertEqual(uplink.send("u", "t", {}), (uplink.RETRY, None))
+
+
+class PinsTest(unittest.TestCase):
+    def test_boards_define_the_same_pins(self):
+        keys = set(pins.BOARDS["devkit"])
+        for board in pins.BOARDS.values():
+            self.assertEqual(set(board), keys)
+
+    def test_pcb_matches_the_schematic(self):
+        self.assertEqual(pins.BOARDS["pcb"], {"setup": 0, "led": 2, "de": 8, "tx": 17, "rx": 18})
 
 
 if __name__ == "__main__":

@@ -8,16 +8,17 @@ import config
 import portal
 import uplink
 from buffer import Buffer
+from pins import PINS
 from registers import BAUD_RATE, SLAVE_ID, blocks
 from rtu import RtuMaster
 from status import Status
 from telemetry import decode, payload
 
-SETUP_PIN = 0
-LED_PIN = 2
-DE_PIN = 4
-UART_TX = 17
-UART_RX = 16
+SETUP_PIN = PINS["setup"]
+LED_PIN = PINS["led"]
+DE_PIN = PINS["de"]
+UART_TX = PINS["tx"]
+UART_RX = PINS["rx"]
 
 WDT_MS = 30000
 WIFI_TIMEOUT_S = 20

@@ -2,3 +2,8 @@ __pycache__/
 *.pyc
 config.json
 buffer.jsonl
+*.bak
+*-backups/
+~*.lck
+fp-info-cache
+*.kicad_prl

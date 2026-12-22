@@ -46,6 +46,41 @@ OLED: SDA → GPIO21, SCL → GPIO22. Status LED: GPIO2 (on-board). Setup button
 
 Keep the A/B pair twisted, and fit a 120 Ω termination across A and B at the far end on long runs.
 
+## Custom PCB
+
+The gateway also has its own board, designed in KiCad 10, so it can be bolted inside an inverter enclosure instead of living on a DevKit and modules.
+
+![Board](docs/board-3d.png)
+
+| Block | Parts |
+|---|---|
+| MCU | ESP32-S3-WROOM-1, reset and boot buttons, status LED on GPIO2 |
+| Power in | 12–60 V DC through a 60 V PTC fuse, so it runs from 12, 24 and 48 V battery banks |
+| 5 V supply | LM5164 synchronous buck, 300 kHz, 1 A, undervoltage lockout at 9.9 V |
+| 3.3 V supply | AP2112K-3.3 LDO |
+| USB-C | Programming and bench power, USBLC6-2SC6 ESD protection, Schottky OR-ing with the buck so neither supply back-feeds the other |
+| RS-485 | MAX3485, SM712 surge protection, 390 Ω fail-safe bias, 120 Ω termination on a jumper |
+| CAN | ISOW1044 isolated CAN FD transceiver with its own isolated supply and ±58 V bus fault protection, split termination on a jumper |
+
+The board is 100 × 80 mm, two layers, with 4 M3 mounting holes. The CAN side sits on its own isolated ground with a 4.5 mm copper-free gap, and there is no copper under the antenna. ERC and DRC both pass with no errors, and the PCB matches the schematic.
+
+| ESP32-S3 | Function |
+|---|---|
+| GPIO17 | RS-485 DI (UART TX) |
+| GPIO18 | RS-485 RO (UART RX) |
+| GPIO8 | RS-485 DE and RE |
+| GPIO4 / GPIO5 | CAN TX / RX |
+| GPIO6 | CAN isolated supply enable |
+| GPIO2 | Status LED |
+| GPIO0 | BOOT / setup button |
+| GPIO19 / GPIO20 | USB D− / D+ (native USB) |
+
+To run the firmware on this board, set `BOARD = "pcb"` in `src/pins.py`. The default, `"devkit"`, keeps the DevKit wiring above.
+
+Every component value is worked out in [`docs/design-calculations.pdf`](docs/design-calculations.pdf): the power budget, the buck converter (feedback divider, switching frequency, inductor, capacitors, ripple injection, UVLO, thermals), the LDO headroom and heat, the RS-485 bias and termination, and the CAN termination. The schematic is in [`docs/schematic.pdf`](docs/schematic.pdf).
+
+Fabrication files are in `hardware/fabrication/`: `gerbers.zip` (Gerbers and Excellon drill files), `bom.csv` and `positions.csv` for assembly.
+
 ## Install
 
 1. Flash MicroPython onto the ESP32.
@@ -95,6 +130,12 @@ src/
   forms.py      form decoding for the portal
   config.py     settings stored on flash
   status.py     LED patterns and OLED
+  pins.py       pin map for the DevKit and the custom PCB
+hardware/
+  inverter-gateway.kicad_pro / .kicad_sch / .kicad_pcb
+  fabrication/  Gerbers, drill, BOM, pick-and-place
+docs/
+  schematic.pdf, design-calculations.pdf, board renders
 tests/
   test_gateway.py
 ```

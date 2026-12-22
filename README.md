@@ -64,6 +64,12 @@ The gateway also has its own board, designed in KiCad 10, so it can be bolted in
 
 The board is 100 × 80 mm, two layers, with 4 M3 mounting holes. The CAN side sits on its own isolated ground with a 4.5 mm copper-free gap, and there is no copper under the antenna. ERC and DRC both pass with no errors, and the PCB matches the schematic.
 
+| Top | Bottom |
+|---|---|
+| ![Top side](docs/board-top.png) | ![Bottom side](docs/board-bottom.png) |
+
+![Schematic](docs/schematic.png)
+
 | ESP32-S3 | Function |
 |---|---|
 | GPIO17 | RS-485 DI (UART TX) |
@@ -135,7 +141,7 @@ hardware/
   inverter-gateway.kicad_pro / .kicad_sch / .kicad_pcb
   fabrication/  Gerbers, drill, BOM, pick-and-place
 docs/
-  schematic.pdf, design-calculations.pdf, board renders
+  schematic.pdf/.png, design-calculations.pdf, board renders
 tests/
   test_gateway.py
 ```

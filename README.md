@@ -4,7 +4,7 @@ An ESP32 edge gateway that reads a Felicity Solar inverter over RS-485 (Modbus R
 
 I built it at 7th Breed to prove the backend's local-gateway path end to end: inverter → ESP32 → HTTPS → `POST /api/auth/monitor/gateway/felicity/telemetry` → the customer's live monitoring screen. Felicity inverters don't have a cloud API the backend can poll the way Victron or Deye do, so the data has to come from a device sitting next to the inverter.
 
-Written in MicroPython.
+Written in MicroPython, with a custom KiCad board ([schematic](docs/schematic.pdf), [design calculations](docs/design-calculations.pdf)).
 
 ![Architecture](docs/architecture.svg)
 
@@ -83,7 +83,28 @@ The board is 100 × 80 mm, two layers, with 4 M3 mounting holes. The CAN side si
 
 To run the firmware on this board, set `BOARD = "pcb"` in `src/pins.py`. The default, `"devkit"`, keeps the DevKit wiring above.
 
-Every component value is worked out in [`docs/design-calculations.pdf`](docs/design-calculations.pdf): the power budget, the buck converter (feedback divider, switching frequency, inductor, capacitors, ripple injection, UVLO, thermals), the LDO headroom and heat, the RS-485 bias and termination, and the CAN termination. The schematic is in [`docs/schematic.pdf`](docs/schematic.pdf).
+### Design calculations
+
+Every component value comes from the datasheets and is worked through step by step in **[docs/design-calculations.pdf](docs/design-calculations.pdf)**. The main results:
+
+| Item | Calculation | Value |
+|---|---|---|
+| Power budget | ESP32-S3 Wi-Fi peaks, RS-485, CAN, LED | 427 mA on 3.3 V, 638 mA from the buck (1 A rated) |
+| Buck feedback | V<sub>OUT</sub> = 1.2 × (1 + 316k / 100k) | 4.99 V |
+| Switching frequency | R<sub>ON</sub> = 5 × 2500 / 300 kHz → 41.2 kΩ | 303 kHz |
+| Inductor | L = V<sub>OUT</sub> / (f × ΔI) × (1 − V<sub>OUT</sub>/V<sub>IN</sub>) at 40% ripple | 33 µH, 1.23 A peak |
+| Output capacitors | C ≥ ΔI / (8 × f × 25 mV) = 7.6 µF | 2 × 22 µF |
+| Input capacitors | 2 × 2.2 µF 100 V X7R, 0.18 V ripple at 12 V | plus 47 µF bulk |
+| Ripple injection | C<sub>A</sub> ≥ 434 pF, R<sub>A</sub> ≤ 198 kΩ, C<sub>B</sub> ≥ 79 pF | 3.3 nF, 196 kΩ, 82 pF |
+| Undervoltage lockout | V<sub>ON</sub> = 1.5 × (1 + 1M / 178k) | on at 9.9 V, off at 9.3 V |
+| Buck heat | 0.64² × 0.42 Ω at board peak | 0.17 W, about 7 °C rise |
+| LDO headroom | 4.38 V worst case − 3.3 V | 0.68 V spare (0.4 V needed) |
+| USB OR-ing diodes | 0.43 A × 0.37 V | 0.16 W each |
+| ESP32 reset delay | t = 10 kΩ × 1 µF × ln 4 | 13.9 ms |
+| RS-485 fail-safe bias | V<sub>AB</sub> = 3.3 × 60 / (60 + 2 R<sub>B</sub>) ≥ 0.2 V | 390 Ω, 0.236 V idle |
+| CAN split termination | 2 × 60.4 Ω, f<sub>c</sub> = 1 / (2π × 30 Ω × 4.7 nF) | 1.13 MHz common-mode filter |
+
+The schematic is in [docs/schematic.pdf](docs/schematic.pdf).
 
 Fabrication files are in `hardware/fabrication/`: `gerbers.zip` (Gerbers and Excellon drill files), `bom.csv` and `positions.csv` for assembly.
 
